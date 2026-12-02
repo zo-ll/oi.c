@@ -1,4 +1,4 @@
-#include "cli_tool_panel.h"
+#include "cli/tui/cli_tool_panel.h"
 #include "test.h"
 
 #include <stdio.h>

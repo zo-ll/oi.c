@@ -4,10 +4,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "cli_conversation.h"
-#include "cli_message.h"
-#include "cli_tool_run.h"
-#include "cli_tools.h"
+#include "cli/turn/cli_conversation.h"
+#include "cli/turn/cli_message.h"
+#include "cli/tools/cli_tool_run.h"
+#include "cli/tools/cli_tools.h"
 #include "oi/arena.h"
 #include "oi/llm.h"
 #include "oi/reactor.h"

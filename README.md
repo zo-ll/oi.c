@@ -150,17 +150,34 @@ SONAME major. Patch releases preserve the current ABI; obsolete APIs should
 be deprecated for at least one release before removal when practical.
 `make abi-check` verifies the exported symbol set.
 
-## Library layout
+## Source layout
 
-- `reactor`: fd readiness, one-shot timers, and stale-event protection;
-- `llm`: TLS/TCP, HTTP response framing, SSE completion, and JSON deltas;
-- `tool`: declaration/permission policy boundaries and subprocess I/O;
-- `session` / `sesslog`: identity, fault containment, and persistence;
-- `arena` / `json`: session-scoped allocation and incremental JSON;
-- `config`: typed configuration parsing and range validation.
+`src/lib` builds `liboi`. Its public headers are in `include/oi`. The
+ownership and callback lifetime rules of each API are in
+[docs/API.md](docs/API.md).
 
-Public headers are in `include/oi`. The ownership and callback lifetime
-rules of each API are in [docs/API.md](docs/API.md).
+- `src/lib/reactor`: fd readiness, one-shot timers, and stale-event protection;
+- `src/lib/llm`: TLS/TCP, HTTP response framing, SSE completion, and JSON deltas;
+- `src/lib/tool`: declaration/permission policy boundaries and subprocess I/O;
+- `src/lib/session`: identity, fault containment, and persistence (`sesslog`);
+- `src/lib/json`, `src/lib/arena.c`: incremental JSON and session-scoped allocation;
+- `src/lib/config.c`: typed configuration parsing and range validation.
+
+`src/cli` builds the `oi` binary on top of `liboi`. It does not export an API.
+
+- `src/cli/app`: `main`, one-shot mode (`cli_loop`), and interactive mode (`cli_repl`);
+- `src/cli/turn`: messages, the model turn (`cli_conversation`), and compaction;
+- `src/cli/tools`: the built-in `read`, `edit`, `write`, and `bash` tools;
+- `src/cli/command`: slash commands, their dispatch, and `/status`;
+- `src/cli/history`: the session history records, codec, replay, repair, and store;
+- `src/cli/session`: session listing, switching, and metadata;
+- `src/cli/auth`: credentials, OAuth, and `/login`;
+- `src/cli/tui`: terminal mode, the input editor, the composer, and the prompt drawing;
+- `src/cli/render`: streamed output, Markdown styling, and sanitizing;
+- `src/cli/text`: byte buffers and UTF-8 helpers.
+
+Include a private header with its path from `src`, for example
+`#include "cli/history/cli_history.h"`.
 
 ## License
 

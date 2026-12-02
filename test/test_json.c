@@ -1,6 +1,6 @@
 #include "oi/arena.h"
 #include "oi/json.h"
-#include "json_internal.h"
+#include "lib/json/json_internal.h"
 #include "test.h"
 
 #include <locale.h>

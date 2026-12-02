@@ -1,4 +1,4 @@
-#include "cli_command_dispatch.h"
+#include "cli/command/cli_command_dispatch.h"
 #include "test.h"
 
 #include <stdlib.h>

@@ -1,4 +1,4 @@
-#include "cli_session_metadata_codec.h"
+#include "cli/session/cli_session_metadata_codec.h"
 #include "test.h"
 
 #include <stdlib.h>

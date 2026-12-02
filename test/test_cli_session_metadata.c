@@ -1,4 +1,4 @@
-#include "cli_session_metadata.h"
+#include "cli/session/cli_session_metadata.h"
 #include "test.h"
 
 #include <string.h>

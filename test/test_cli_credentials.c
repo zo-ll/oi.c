@@ -1,4 +1,4 @@
-#include "cli_credentials.h"
+#include "cli/auth/cli_credentials.h"
 #include "test.h"
 
 #include <stdio.h>

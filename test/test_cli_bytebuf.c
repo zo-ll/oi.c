@@ -1,4 +1,4 @@
-#include "cli_bytebuf.h"
+#include "cli/text/cli_bytebuf.h"
 #include "test.h"
 
 #include <string.h>

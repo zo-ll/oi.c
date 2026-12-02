@@ -1,6 +1,6 @@
 
-#include "cli_command_dispatch.h"
-#include "cli_commands.h"
+#include "cli/command/cli_command_dispatch.h"
+#include "cli/command/cli_commands.h"
 #include "test.h"
 
 #include <stdio.h>

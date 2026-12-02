@@ -1,4 +1,4 @@
-#include "cli_history_repair.h"
+#include "cli/history/cli_history_repair.h"
 #include "test.h"
 
 #include <string.h>

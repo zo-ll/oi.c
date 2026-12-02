@@ -1,6 +1,6 @@
 #define _GNU_SOURCE
 
-#include "cli_composer.h"
+#include "cli/tui/cli_composer.h"
 #include "test.h"
 
 #include <poll.h>

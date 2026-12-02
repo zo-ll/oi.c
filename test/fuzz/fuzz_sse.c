@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "llm_sse.h"
+#include "lib/llm/llm_sse.h"
 
 #define FUZZ_MAX_INPUT (64u * 1024)
 

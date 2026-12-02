@@ -1,4 +1,4 @@
-#include "llm_responses.h"
+#include "lib/llm/llm_responses.h"
 #include "test.h"
 
 #include <string.h>

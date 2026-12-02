@@ -1,4 +1,4 @@
-#include "cli_status.h"
+#include "cli/command/cli_status.h"
 #include "test.h"
 
 #include <stdlib.h>

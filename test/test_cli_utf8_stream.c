@@ -1,4 +1,4 @@
-#include "cli_utf8_stream.h"
+#include "cli/text/cli_utf8_stream.h"
 #include "test.h"
 
 #include <string.h>

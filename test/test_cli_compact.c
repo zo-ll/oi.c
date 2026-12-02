@@ -1,5 +1,5 @@
-#include "cli_compact.h"
-#include "cli_message.h"
+#include "cli/turn/cli_compact.h"
+#include "cli/turn/cli_message.h"
 #include "oi/arena.h"
 #include "oi/json.h"
 #include "test.h"

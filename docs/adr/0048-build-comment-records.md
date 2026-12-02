@@ -58,7 +58,7 @@ Unit-test runner. A recursive make lets `make -j check` use its jobserver for th
 
 ## `quick` (Makefile)
 
-The routine edit-test loop: runs deterministic unit tests only, but still builds $(CLI_BIN). Without that dependency this target passes while production-only sources (src/cli.c, src/cli_repl.c, src/cli_loop.c) no longer compile, since no pure test links them -- a fast tier that cannot notice a broken build is worse than no fast tier.
+The routine edit-test loop: runs deterministic unit tests only, but still builds $(CLI_BIN). Without that dependency this target passes while production-only sources (src/cli/app/cli.c, src/cli/app/cli_repl.c, src/cli/app/cli_loop.c) no longer compile, since no pure test links them -- a fast tier that cannot notice a broken build is worse than no fast tier.
 
 ## `tier-audit` (Makefile)
 

@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "json_internal.h"
+#include "lib/json/json_internal.h"
 #include "oi/arena.h"
 #include "oi/json.h"
 

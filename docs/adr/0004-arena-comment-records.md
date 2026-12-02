@@ -4,17 +4,17 @@ Date: 2026-11-20
 
 These records were code comments. The project does not allow code comments, so the records are here. Each heading names the symbol and the file that the record applies to. The record text is the original comment text.
 
-Source files: `src/arena.c`, `test/test_arena.c`.
+Source files: `src/lib/arena.c`, `test/test_arena.c`.
 
-## `advance_block` (src/arena.c)
+## `advance_block` (src/lib/arena.c)
 
 Advances a->current past a full block, reusing an already-allocated next block left over from before the last reset if one exists, and only calling malloc when the chain needs to grow.
 
-## `alloc_oversize` (src/arena.c)
+## `alloc_oversize` (src/lib/arena.c)
 
 A request larger than one block gets a block of its own, linked at the head: blocks before a->current are never bumped again, so the current block keeps its free space. Only these blocks have a capacity above block_size, which is how oi_arena_reset finds them.
 
-## `oi_arena_reset` (src/arena.c)
+## `oi_arena_reset` (src/lib/arena.c)
 
 Oversize blocks go back to the system: one large allocation must not pin its memory for the life of the arena.
 

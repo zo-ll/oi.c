@@ -1,4 +1,4 @@
-#include "cli_terminal.h"
+#include "cli/tui/cli_terminal.h"
 #include "test.h"
 
 #include <fcntl.h>

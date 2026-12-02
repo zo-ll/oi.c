@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "llm_http.h"
+#include "lib/llm/llm_http.h"
 
 #define FUZZ_MAX_INPUT (64u * 1024)
 

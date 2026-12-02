@@ -7,10 +7,10 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-#include "cli_session_metadata.h"
-#include "cli_session_metadata_store.h"
-#include "cli_session_switch.h"
-#include "cli_sessions.h"
+#include "cli/session/cli_session_metadata.h"
+#include "cli/session/cli_session_metadata_store.h"
+#include "cli/session/cli_session_switch.h"
+#include "cli/session/cli_sessions.h"
 #include "oi/sesslog.h"
 
 static void set_user_record(struct oi_cli_history_record *record,

@@ -4,45 +4,45 @@ Date: 2026-11-20
 
 These records were code comments. The project does not allow code comments, so the records are here. Each heading names the symbol and the file that the record applies to. The record text is the original comment text.
 
-Source files: `src/sesslog.c`, `test/fuzz/fuzz_sesslog.c`, `test/test_sesslog.c`.
+Source files: `src/lib/session/sesslog.c`, `test/fuzz/fuzz_sesslog.c`, `test/test_sesslog.c`.
 
-## `OI_SESSLOG_VERSION_LENGTH_ONLY` (src/sesslog.c)
+## `OI_SESSLOG_VERSION_LENGTH_ONLY` (src/lib/session/sesslog.c)
 
 Version 1 records are [u32 length][payload]. Version 2 records are [u32 length][u32 CRC-32 of the payload][payload]. A new log is version 2; a version 1 log keeps its own record format for its whole life.
 
-## `oi_sesslog.size` (src/sesslog.c)
+## `oi_sesslog.size` (src/lib/session/sesslog.c)
 
 The file size after the last complete record. The lifetime flock keeps other appenders out, so only this handle changes it.
 
-## `crc32_update` (src/sesslog.c)
+## `crc32_update` (src/lib/session/sesslog.c)
 
 CRC-32 (IEEE 802.3, reflected), four bits at a time.
 
-## `crc32_of_range` (src/sesslog.c)
+## `crc32_of_range` (src/lib/session/sesslog.c)
 
 CRC-32 of `len` bytes at `pos`, read in chunks so a large record needs no buffer of its own size.
 
-## `scan_for_valid_end` (src/sesslog.c)
+## `scan_for_valid_end` (src/lib/session/sesslog.c)
 
 Walks records from just after the header, bounding every offset against the file's actual size (rather than relying on read() EOF detection), so a length prefix claiming more than what's really there is detected without ever reading past the real end of file.
 
 A record that runs past the end of the file is the tail of a write that a crash cut short. An implausible length or a checksum mismatch on a complete record is damage: *out_damaged is set, because the bytes after it can hold more records.
 
-## `keep_damaged_copy` (src/sesslog.c)
+## `keep_damaged_copy` (src/lib/session/sesslog.c)
 
 Copies the whole log to "<path>.corrupt" before a recovery cut removes damaged bytes, so the records after the damage stay recoverable by hand. Replaces an older copy.
 
-## `best_effort_truncate` (src/sesslog.c)
+## `best_effort_truncate` (src/lib/session/sesslog.c)
 
 Keep a failed first write from leaving a file that looks permanently corrupt to the next open attempt.
 
 The handle stays usable after a short/error write: remove any partial tail now instead of waiting for a future reopen to discover and recover it.
 
-## `oi_sesslog_open` (src/sesslog.c)
+## `oi_sesslog_open` (src/lib/session/sesslog.c)
 
 No cut without the copy: a failed copy keeps every byte.
 
-## `oi_sesslog_replay` (src/sesslog.c)
+## `oi_sesslog_replay` (src/lib/session/sesslog.c)
 
 A record damaged after open is reported, never delivered.
 

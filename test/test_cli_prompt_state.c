@@ -1,4 +1,4 @@
-#include "cli_prompt_state.h"
+#include "cli/tui/cli_prompt_state.h"
 #include "test.h"
 
 #include <stdlib.h>

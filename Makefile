@@ -18,9 +18,16 @@ PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 LIBDIR ?= $(PREFIX)/lib
 INCLUDEDIR ?= $(PREFIX)/include
-REACTOR_BACKEND = src/reactor_epoll.c
+REACTOR_BACKEND = src/lib/reactor/reactor_epoll.c
 PTY_LIBS = -lutil
-LIB_SRCS = src/reactor.c $(REACTOR_BACKEND) src/arena.c src/json_value.c src/json_parse.c src/json_write.c src/llm_http.c src/llm_sse.c src/llm_conn.c src/llm_responses.c src/llm.c src/tool_registry.c src/tool_exec.c src/sesslog.c src/session.c src/config.c
+LIB_SRCS = src/lib/arena.c src/lib/config.c \
+	src/lib/json/json_value.c src/lib/json/json_parse.c \
+	src/lib/json/json_write.c \
+	src/lib/reactor/reactor.c $(REACTOR_BACKEND) \
+	src/lib/llm/llm_http.c src/lib/llm/llm_sse.c src/lib/llm/llm_conn.c \
+	src/lib/llm/llm_responses.c src/lib/llm/llm.c \
+	src/lib/tool/tool_registry.c src/lib/tool/tool_exec.c \
+	src/lib/session/sesslog.c src/lib/session/session.c
 LIB_OBJS = $(LIB_SRCS:src/%.c=$(BUILD)/%.o)
 LIB = $(BUILD)/liboi.a
 
@@ -29,19 +36,47 @@ PIC_OBJS = $(LIB_SRCS:src/%.c=$(PIC_BUILD)/%.o)
 LIB_SO = $(BUILD)/liboi.so
 LIB_SO_SONAME = $(BUILD)/liboi.so.$(ABI_MAJOR)
 LIB_SO_REAL = $(BUILD)/liboi.so.$(VERSION)
-SHARED_DEPS = src/liboi.map
+SHARED_DEPS = src/lib/liboi.map
 SHARED_FLAGS = -shared -Wl,-soname,liboi.so.$(ABI_MAJOR) \
-	-Wl,--version-script=src/liboi.map
+	-Wl,--version-script=src/lib/liboi.map
 
 TEST_SRCS = $(wildcard test/test_*.c)
 TEST_BINS = $(TEST_SRCS:test/%.c=$(BUILD)/%)
 CLI_BIN = $(BUILD)/oi
-CLI_SRCS = src/cli.c src/cli_loop.c src/cli_tools.c src/cli_tool_run.c src/cli_message.c src/cli_history.c src/cli_history_codec.c src/cli_history_replay.c src/cli_history_repair.c src/cli_history_store.c src/cli_conversation.c src/cli_utf8.c src/cli_editor.c src/cli_input_history.c src/cli_terminal.c src/cli_input.c src/cli_prompt_state.c src/cli_render.c src/cli_selector.c src/cli_composer.c src/cli_present.c src/cli_repl.c src/cli_sessions.c src/cli_commands.c src/cli_command_dispatch.c src/cli_bytebuf.c src/cli_utf8_stream.c src/cli_render_sanitize.c src/cli_markdown.c src/cli_render_style.c src/cli_markdown_inline.c src/cli_markdown_block.c src/cli_render_stream.c src/cli_session_metadata.c src/cli_session_metadata_codec.c src/cli_session_metadata_store.c src/cli_tool_panel.c src/cli_compact.c src/cli_session_switch.c src/cli_status.c src/cli_credentials.c src/cli_oauth.c src/cli_login.c
-CLI_OBJ_BUILD = $(BUILD)/cli
-CLI_OBJS = $(CLI_SRCS:src/%.c=$(CLI_OBJ_BUILD)/%.o)
+CLI_APP_SRCS = src/cli/app/cli.c src/cli/app/cli_loop.c \
+	src/cli/app/cli_repl.c
+CLI_TURN_SRCS = src/cli/turn/cli_message.c src/cli/turn/cli_conversation.c \
+	src/cli/turn/cli_compact.c
+CLI_TOOLS_SRCS = src/cli/tools/cli_tools.c src/cli/tools/cli_tool_run.c
+CLI_COMMAND_SRCS = src/cli/command/cli_commands.c \
+	src/cli/command/cli_command_dispatch.c src/cli/command/cli_status.c
+CLI_HISTORY_SRCS = src/cli/history/cli_history.c \
+	src/cli/history/cli_history_codec.c src/cli/history/cli_history_replay.c \
+	src/cli/history/cli_history_repair.c src/cli/history/cli_history_store.c
+CLI_SESSION_SRCS = src/cli/session/cli_sessions.c \
+	src/cli/session/cli_session_switch.c src/cli/session/cli_session_metadata.c \
+	src/cli/session/cli_session_metadata_codec.c \
+	src/cli/session/cli_session_metadata_store.c
+CLI_AUTH_SRCS = src/cli/auth/cli_credentials.c src/cli/auth/cli_oauth.c \
+	src/cli/auth/cli_login.c
+CLI_TUI_SRCS = src/cli/tui/cli_terminal.c src/cli/tui/cli_input.c \
+	src/cli/tui/cli_input_history.c src/cli/tui/cli_editor.c \
+	src/cli/tui/cli_prompt_state.c src/cli/tui/cli_selector.c \
+	src/cli/tui/cli_composer.c src/cli/tui/cli_render.c \
+	src/cli/tui/cli_tool_panel.c
+CLI_RENDER_SRCS = src/cli/render/cli_present.c \
+	src/cli/render/cli_render_stream.c src/cli/render/cli_render_style.c \
+	src/cli/render/cli_render_sanitize.c src/cli/render/cli_markdown.c \
+	src/cli/render/cli_markdown_block.c src/cli/render/cli_markdown_inline.c
+CLI_TEXT_SRCS = src/cli/text/cli_bytebuf.c src/cli/text/cli_utf8.c \
+	src/cli/text/cli_utf8_stream.c
+CLI_SRCS = $(CLI_APP_SRCS) $(CLI_TURN_SRCS) $(CLI_TOOLS_SRCS) \
+	$(CLI_COMMAND_SRCS) $(CLI_HISTORY_SRCS) $(CLI_SESSION_SRCS) \
+	$(CLI_AUTH_SRCS) $(CLI_TUI_SRCS) $(CLI_RENDER_SRCS) $(CLI_TEXT_SRCS)
+CLI_OBJS = $(CLI_SRCS:src/%.c=$(BUILD)/%.o)
 
-CLI_TEST_SRCS = $(filter-out src/cli.c src/cli_loop.c src/cli_repl.c,$(CLI_SRCS))
-CLI_TEST_OBJS = $(CLI_TEST_SRCS:src/%.c=$(CLI_OBJ_BUILD)/%.o)
+CLI_TEST_SRCS = $(filter-out $(CLI_APP_SRCS),$(CLI_SRCS))
+CLI_TEST_OBJS = $(CLI_TEST_SRCS:src/%.c=$(BUILD)/%.o)
 CLI_TEST_LIB = $(BUILD)/liboi_cli_test.a
 
 .PHONY: all lib so cli install uninstall test quick check verify \
@@ -80,19 +115,12 @@ uninstall:
 $(BUILD):
 	mkdir -p $(BUILD)
 
-$(PIC_BUILD):
-	mkdir -p $(PIC_BUILD)
-
-$(CLI_OBJ_BUILD):
-	mkdir -p $(CLI_OBJ_BUILD)
-
-$(BUILD)/%.o: src/%.c | $(BUILD)
+$(BUILD)/%.o: src/%.c
+	@mkdir -p $(@D)
 	$(CC) $(CSTD) $(WARN) $(CFLAGS) $(PIE_CFLAGS) $(INCLUDES) $(DEPFLAGS) -c $< -o $@
 
-$(CLI_OBJ_BUILD)/%.o: src/%.c | $(CLI_OBJ_BUILD)
-	$(CC) $(CSTD) $(WARN) $(CFLAGS) $(PIE_CFLAGS) $(INCLUDES) $(DEPFLAGS) -c $< -o $@
-
-$(PIC_BUILD)/%.o: src/%.c | $(PIC_BUILD)
+$(PIC_BUILD)/%.o: src/%.c
+	@mkdir -p $(@D)
 	$(CC) $(CSTD) $(WARN) $(CFLAGS) -fPIC $(INCLUDES) $(DEPFLAGS) -c $< -o $@
 
 $(LIB): $(LIB_OBJS)
@@ -171,7 +199,7 @@ quick: $(PURE_TEST_BINS) $(CLI_BIN)
 	+@$(MAKE) --no-print-directory --output-sync=target $(PURE_TEST_RUNS)
 
 COMMENT_BASELINE = tools/comment-baseline.txt
-COMMENT_LINT_FILES = $(sort $(wildcard src/*.c src/*.h include/oi/*.h \
+COMMENT_LINT_FILES = $(sort $(shell find src -name '*.[ch]') $(wildcard include/oi/*.h \
 	test/*.c test/*.h test/integration/*.c test/integration/*.h \
 	test/fuzz/*.c tools/*.c docs/issue-33/*.c)) Makefile \
 	$(wildcard .github/workflows/*.yml)
@@ -391,19 +419,18 @@ $(FUZZ_BUILD)/%: test/fuzz/%.c $(LIB_SRCS) | $(FUZZ_BUILD)
 		-fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 		$(INCLUDES) $(DEPFLAGS) $< $(LIB_SRCS) -o $@ $(LDLIBS)
 
-CLI_RENDER_STREAM_SRCS = src/cli_render_stream.c src/cli_render_style.c \
-	src/cli_markdown_block.c src/cli_markdown_inline.c src/cli_markdown.c \
-	src/cli_render_sanitize.c src/cli_utf8_stream.c src/cli_utf8.c \
-	src/cli_bytebuf.c
+CLI_RENDER_STREAM_SRCS = \
+	$(filter-out src/cli/render/cli_present.c,$(CLI_RENDER_SRCS)) \
+	$(CLI_TEXT_SRCS)
 
 $(FUZZ_BUILD)/fuzz_cli_render_stream: test/fuzz/fuzz_cli_render_stream.c $(CLI_RENDER_STREAM_SRCS) | $(FUZZ_BUILD)
 	$(FUZZ_CC) $(CSTD) $(WARN) -g -O1 \
 		-fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 		$(INCLUDES) $(DEPFLAGS) $< $(CLI_RENDER_STREAM_SRCS) -o $@ $(LDLIBS)
 
-CLI_HISTORY_REPLAY_FUZZ_SRCS = src/cli_history.c src/cli_history_codec.c \
-	src/cli_history_replay.c src/cli_message.c src/arena.c \
-	src/json_value.c src/json_parse.c src/json_write.c
+CLI_HISTORY_REPLAY_FUZZ_SRCS = src/cli/history/cli_history.c src/cli/history/cli_history_codec.c \
+	src/cli/history/cli_history_replay.c src/cli/turn/cli_message.c src/lib/arena.c \
+	src/lib/json/json_value.c src/lib/json/json_parse.c src/lib/json/json_write.c
 
 $(FUZZ_BUILD)/fuzz_cli_history_replay: test/fuzz/fuzz_cli_history_replay.c $(CLI_HISTORY_REPLAY_FUZZ_SRCS) | $(FUZZ_BUILD)
 	$(FUZZ_CC) $(CSTD) $(WARN) -g -O1 \
@@ -426,8 +453,8 @@ fuzz-run: $(FUZZ_BINS)
 			$$found $$([ -d $$seeds ] && echo $$seeds); \
 	done
 
--include $(wildcard $(BUILD)/*.d $(CLI_OBJ_BUILD)/*.d $(PIC_BUILD)/*.d \
-	$(INTEGRATION_BUILD)/*.d $(FUZZ_BUILD)/*.d)
+-include $(wildcard $(LIB_OBJS:.o=.d) $(PIC_OBJS:.o=.d) $(CLI_OBJS:.o=.d) \
+	$(BUILD)/*.d $(INTEGRATION_BUILD)/*.d $(FUZZ_BUILD)/*.d)
 
 clean:
 	rm -rf $(BUILD) build-gcc build-clang build-asan build-ubsan \

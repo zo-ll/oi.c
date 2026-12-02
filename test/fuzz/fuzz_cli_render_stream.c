@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "cli_render_stream.h"
+#include "cli/render/cli_render_stream.h"
 
 #define FUZZ_MAX_INPUT (16u * 1024)
 

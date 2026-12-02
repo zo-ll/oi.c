@@ -1,4 +1,4 @@
-#include "cli_commands.h"
+#include "cli/command/cli_commands.h"
 #include "test.h"
 
 #include <string.h>

@@ -1,4 +1,4 @@
-#include "cli_session_metadata_store.h"
+#include "cli/session/cli_session_metadata_store.h"
 #include "test.h"
 
 #include <fcntl.h>

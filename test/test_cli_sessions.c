@@ -1,4 +1,4 @@
-#include "cli_sessions.h"
+#include "cli/session/cli_sessions.h"
 #include "test.h"
 
 #include <errno.h>
@@ -12,8 +12,8 @@
 #include <time.h>
 #include <unistd.h>
 
-#include "cli_session_metadata.h"
-#include "cli_session_metadata_store.h"
+#include "cli/session/cli_session_metadata.h"
+#include "cli/session/cli_session_metadata_store.h"
 #include "oi/sesslog.h"
 
 static void read_whole_file(const char *path, char **out_data,

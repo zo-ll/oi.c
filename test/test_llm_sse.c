@@ -1,4 +1,4 @@
-#include "../src/llm_sse.h"
+#include "lib/llm/llm_sse.h"
 #include "test.h"
 
 #include <string.h>

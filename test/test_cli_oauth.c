@@ -1,4 +1,4 @@
-#include "cli_oauth.h"
+#include "cli/auth/cli_oauth.h"
 #include "test.h"
 
 #include <stdlib.h>

@@ -1,4 +1,4 @@
-#include "cli_editor.h"
+#include "cli/tui/cli_editor.h"
 #include "test.h"
 
 #include <stdlib.h>

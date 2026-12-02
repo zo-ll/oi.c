@@ -1,4 +1,4 @@
-#include "cli_markdown.h"
+#include "cli/render/cli_markdown.h"
 #include "test.h"
 
 TEST(starts_empty) {

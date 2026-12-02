@@ -15,7 +15,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#include "cli_compact.h"
+#include "cli/turn/cli_compact.h"
 #include "oi/arena.h"
 #include "oi/llm.h"
 #include "oi/reactor.h"

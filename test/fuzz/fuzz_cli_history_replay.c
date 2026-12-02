@@ -3,9 +3,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "cli_history.h"
-#include "cli_history_codec.h"
-#include "cli_history_replay.h"
+#include "cli/history/cli_history.h"
+#include "cli/history/cli_history_codec.h"
+#include "cli/history/cli_history_replay.h"
 
 #define FUZZ_MAX_INPUT (64u * 1024)
 

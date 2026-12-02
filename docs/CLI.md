@@ -985,7 +985,7 @@ concurrency boundaries, and [REPL_PLAN.md](REPL_PLAN.md) for the module
 boundaries and the storage contract.
 
 Platform notes for contributors: the reactor backend is
-`src/reactor_epoll.c`; `signalfd` and `pidfd_open` mean Linux 5.3+; PTY
+`src/lib/reactor/reactor_epoll.c`; `signalfd` and `pidfd_open` mean Linux 5.3+; PTY
 tests link `-lutil`; TSan may need `setarch -R make tsan` on kernels with
 more ASLR entropy than its shadow mapping expects.
 

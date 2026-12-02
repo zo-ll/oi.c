@@ -1,4 +1,4 @@
-#include "cli_history.h"
+#include "cli/history/cli_history.h"
 #include "test.h"
 
 #include <string.h>

@@ -4,17 +4,17 @@ Date: 2026-11-20
 
 These records were code comments. The project does not allow code comments, so the records are here. Each heading names the symbol and the file that the record applies to. The record text is the original comment text.
 
-Source files: `src/cli_session_switch.c`, `src/cli_session_switch.h`, `test/integration/test_cli_session_switch.c`.
+Source files: `src/cli/session/cli_session_switch.c`, `src/cli/session/cli_session_switch.h`, `test/integration/test_cli_session_switch.c`.
 
-## `oi_cli_history_store_free` (src/cli_session_switch.c)
+## `oi_cli_history_store_free` (src/cli/session/cli_session_switch.c)
 
 Never destroys `session`: on success the caller owns it, and on any other outcome the switch already rolled its registration back.
 
-## `prepare_history` (src/cli_session_switch.c)
+## `prepare_history` (src/cli/session/cli_session_switch.c)
 
 Appends the schema transition and any interrupted-turn repairs the replay asked for -- the same preparation every other session-open path performs, so a switched-to session is indistinguishable from one opened directly.
 
-## `oi_cli_session_switch` (src/cli_session_switch.c)
+## `oi_cli_session_switch` (src/cli/session/cli_session_switch.c)
 
 Both "absent" and "present but not a plain directory" mean there is nothing here the user can switch to.
 
@@ -32,19 +32,19 @@ restore_settings chdir()s into the target's working directory. If it then fails,
 
 That rollback is only possible if the current directory is known, so a getcwd failure refuses the switch outright rather than proceeding into a chdir it could not undo. Better to decline a switch than to leave the old session running from an unknown directory.
 
-## `oi_cli_session_switch.restored` (src/cli_session_switch.c)
+## `oi_cli_session_switch.restored` (src/cli/session/cli_session_switch.c)
 
 Put the process back where the caller left it. If even that fails, the old session cannot safely continue -- it would be running from the target's directory -- so this stops being a recoverable business outcome and becomes a real error. Reporting it as merely "corrupt target" would tell the caller to carry on in a directory it did not choose.
 
-## `oi_cli_session_switch.out_result` (src/cli_session_switch.c)
+## `oi_cli_session_switch.out_result` (src/cli/session/cli_session_switch.c)
 
 Committed. Hand everything over in one move; the source is re-inited rather than freed, since ownership transferred rather than ended.
 
-## `oi_cli_session_switch_outcome` (src/cli_session_switch.h)
+## `oi_cli_session_switch_outcome` (src/cli/session/cli_session_switch.h)
 
 Why every business-logic failure is an outcome rather than a status: a /session switch that cannot happen must never end the REPL. Only a genuine structural failure (allocation) comes back as a non-OK oi_status; everything a user can provoke lands here instead.
 
-## `oi_cli_session_switch_result` (src/cli_session_switch.h)
+## `oi_cli_session_switch_result` (src/cli/session/cli_session_switch.h)
 
 What a successful switch hands over. On OI_CLI_SESSION_SWITCH_OK the caller adopts every field: `session` is already open and registered, `store`/`state` are moved out and owned by the caller, and the remaining allocations are the caller's to release.
 
@@ -52,11 +52,11 @@ What a successful switch hands over. On OI_CLI_SESSION_SWITCH_OK the caller adop
 
 A caller that takes ownership of a field must zero or re-init that field before calling oi_cli_session_switch_result_free, which frees whatever is still present. Calling free on a moved-from result is otherwise a double free.
 
-## `oi_cli_session_switch_result.model_origin` (src/cli_session_switch.h)
+## `oi_cli_session_switch_result.model_origin` (src/cli/session/cli_session_switch.h)
 
 Where `model` came from, for a caller that reports provenance. Never OI_CLI_SESSION_MODEL_EXPLICIT: a switch restores the target's own settings and deliberately passes no override.
 
-## `oi_cli_session_switch` (src/cli_session_switch.h)
+## `oi_cli_session_switch` (src/cli/session/cli_session_switch.h)
 
 Opens, replays, repairs, and settings-restores the session `target_id` under the sessions root, without touching the currently-active session.
 

@@ -1,4 +1,4 @@
-#include "cli_history_codec.h"
+#include "cli/history/cli_history_codec.h"
 #include "test.h"
 
 #include <stdint.h>

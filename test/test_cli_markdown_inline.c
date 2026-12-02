@@ -1,4 +1,4 @@
-#include "cli_markdown_inline.h"
+#include "cli/render/cli_markdown_inline.h"
 #include "test.h"
 
 #include <string.h>

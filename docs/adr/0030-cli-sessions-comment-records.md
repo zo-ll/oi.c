@@ -4,37 +4,37 @@ Date: 2026-11-20
 
 These records were code comments. The project does not allow code comments, so the records are here. Each heading names the symbol and the file that the record applies to. The record text is the original comment text.
 
-Source files: `src/cli_sessions.c`, `src/cli_sessions.h`, `test/test_cli_sessions.c`.
+Source files: `src/cli/session/cli_sessions.c`, `src/cli/session/cli_sessions.h`, `test/test_cli_sessions.c`.
 
-## `session_history_name` (src/cli_sessions.c)
+## `session_history_name` (src/cli/session/cli_sessions.c)
 
 The one file name every private session directory holds its authoritative history in (docs/REPL_PLAN.md's storage model).
 
-## `oi_cli_session_id_is_safe.byte` (src/cli_sessions.c)
+## `oi_cli_session_id_is_safe.byte` (src/cli/session/cli_sessions.c)
 
 Unsigned so the comparisons do not depend on whether plain char is signed on this target; a high-bit byte must fail either way.
 
-## `oi_cli_session_resolve` (src/cli_sessions.c)
+## `oi_cli_session_resolve` (src/cli/session/cli_sessions.c)
 
 Bounded by the id_len ceiling oi_cli_session_id_is_safe just enforced, so this cannot overrun `terminated`.
 
 S_ISDIR on the lstat result: a symlink -- even one pointing at a perfectly good directory -- is S_ISLNK here and so refused.
 
-## `set_error_detail` (src/cli_sessions.c)
+## `set_error_detail` (src/cli/session/cli_sessions.c)
 
 Records why a lifecycle operation failed, for the command layer to show verbatim. Best effort: a failed strdup just leaves the caller with no detail, which is strictly better than turning a useful error into an out-of-memory one.
 
 The only remaining rejection is a control byte in the name.
 
-## `resolve_root` (src/cli_sessions.c)
+## `resolve_root` (src/cli/session/cli_sessions.c)
 
 Shorthand for the many internal callers that already validated their arguments and only need the root.
 
-## `resolve_trash_root` (src/cli_sessions.c)
+## `resolve_trash_root` (src/cli/session/cli_sessions.c)
 
 The trash lives inside the sessions root, so trash and restore are same-filesystem renames by construction. Its name starts with '.', so oi_cli_session_id_is_safe already excludes it from enumeration and it can never collide with a real session id.
 
-## `metadata_lock_acquire` (src/cli_sessions.c)
+## `metadata_lock_acquire` (src/cli/session/cli_sessions.c)
 
 Serializes read-modify-write of one session's metadata.json.
 
@@ -52,7 +52,7 @@ O_NOFOLLOW rejects a symlink at the final component with ELOOP, and still create
 
 Belt and braces: O_NOFOLLOW covers symlinks, this covers a fifo, device, or directory planted under the same name.
 
-## `probe_lock` (src/cli_sessions.c)
+## `probe_lock` (src/cli/session/cli_sessions.c)
 
 Read-only check for whether another process holds `history_path`'s lock, taking flock(2) directly rather than going through oi_sesslog_open. That matters: oi_sesslog_open creates the file when absent and truncates a trailing record left incomplete by a crash, and neither belongs in a probe that merely answers "is this session busy?" -- so a healthy session is never written to just by being listed.
 
@@ -60,11 +60,11 @@ flock(2) needs no write access, so an O_RDONLY descriptor is enough, and the loc
 
 Only "would have blocked" actually means another process holds it. Anything else -- EINTR included, which says nothing about the lock -- is honestly unknown rather than assumed busy.
 
-## `probe_lock.errno` (src/cli_sessions.c)
+## `probe_lock.errno` (src/cli/session/cli_sessions.c)
 
 No log at all: nothing holds a lock on it either. Any other failure (permissions) leaves the answer genuinely unknown.
 
-## `rebuild_from_history` (src/cli_sessions.c)
+## `rebuild_from_history` (src/cli/session/cli_sessions.c)
 
 Recovers a damaged session's model/cwd by replaying its own history -- the authoritative record metadata.json is only ever a cache of. Replays exactly one session's log, never more.
 
@@ -74,7 +74,7 @@ Unlike probe_lock, this does open the log through oi_sesslog_open, which takes t
 
 Timestamps first: the log's own mtime is a usable stand-in for "last active" and survives even an undecodable log.
 
-## `describe_session` (src/cli_sessions.c)
+## `describe_session` (src/cli/session/cli_sessions.c)
 
 Probe before any replay: a busy session cannot be replayed, and knowing that up front avoids attempting it.
 
@@ -82,11 +82,11 @@ The cache must prove it belongs to this directory before it is believed. A metad
 
 Missing, malformed, or belonging to another session. Either way the session is still real and still selectable -- rebuild what history can tell us and say so.
 
-## `compare_entries` (src/cli_sessions.c)
+## `compare_entries` (src/cli/session/cli_sessions.c)
 
 Most recently updated first; ties broken by id so the order is deterministic (an id encodes its creation time, so this stays chronologically sensible).
 
-## `enumerate_directory` (src/cli_sessions.c)
+## `enumerate_directory` (src/cli/session/cli_sessions.c)
 
 Scans one directory of session directories -- the live root or the trash, which have identical layout.
 
@@ -96,7 +96,7 @@ Rejects ".", "..", ".trash", and every other non-session entry in one test -- se
 
 Also refuses a symlink standing in for a session directory.
 
-## `load_or_rebuild_metadata` (src/cli_sessions.c)
+## `load_or_rebuild_metadata` (src/cli/session/cli_sessions.c)
 
 Produces a complete, writable metadata struct for an existing session: the cache when it is valid and belongs to this session, otherwise one rebuilt from the session's own history.
 
@@ -104,7 +104,7 @@ OI_ERR_PARSE when neither source yields a model and cwd -- the cache's validity 
 
 `out_metadata` must be initialized and empty on entry; it is replaced only on success.
 
-## `oi_cli_session_rename` (src/cli_sessions.c)
+## `oi_cli_session_rename` (src/cli/session/cli_sessions.c)
 
 No "clear the name" spelling in this grammar: an empty argument is a usage mistake, not a request to unset.
 
@@ -114,21 +114,21 @@ Unlike a settings refresh, a rename cannot simply skip when the lock is unavaila
 
 Passing `metadata`'s own fields back in is safe: the setter copies every argument into a replacement struct and only frees the destination once all of those copies have succeeded.
 
-## `refuse_if_busy` (src/cli_sessions.c)
+## `refuse_if_busy` (src/cli/session/cli_sessions.c)
 
 Refuses to touch a session another process has open. Shared by trash, restore, and delete: moving or removing a directory out from under a live process is exactly the kind of surprise durable history exists to prevent.
 
-## `move_session_directory` (src/cli_sessions.c)
+## `move_session_directory` (src/cli/session/cli_sessions.c)
 
 Moves a session directory between the live root and the trash. Both callers hand in an already-resolved source and a destination parent.
 
 Atomic within a filesystem: either the whole directory moved or nothing did, so there is no half-trashed state to recover from.
 
-## `oi_cli_session_trash` (src/cli_sessions.c)
+## `oi_cli_session_trash` (src/cli/session/cli_sessions.c)
 
 Ids are unique, so an exact match is unambiguous.
 
-## `remove_session_directory` (src/cli_sessions.c)
+## `remove_session_directory` (src/cli/session/cli_sessions.c)
 
 Empties and removes one trashed session directory.
 
@@ -142,11 +142,11 @@ Pass two: everything is a plain regular file, so remove it all.
 
 A racing creation between the passes could still surface here. unlink refuses a directory with EISDIR, so this stays fail-safe rather than removing something unexpected.
 
-## `oi_cli_session_delete` (src/cli_sessions.c)
+## `oi_cli_session_delete` (src/cli/session/cli_sessions.c)
 
 Scoped to the trash, which is what makes refusing the current session and refusing a session open elsewhere structural: neither is in the trash, so neither can be found here at all.
 
-## `path_is_inside_root` (src/cli_sessions.c)
+## `path_is_inside_root` (src/cli/session/cli_sessions.c)
 
 True when `file_path` lives somewhere under `root`.
 
@@ -156,27 +156,27 @@ Answers "no" on any stat failure: this decides whether to show a more helpful er
 
 A directory that is its own parent is the filesystem root.
 
-## `create_scratch_file` (src/cli_sessions.c)
+## `create_scratch_file` (src/cli/session/cli_sessions.c)
 
 Creates the import scratch file, O_EXCL, under `root`.
 
 O_EXCL never writes over an existing file, so a stale scratch left by a killed earlier run would otherwise block every future import from a process that happened to reuse its pid. Stepping through a bounded sequence of names sidesteps that without ever overwriting anything.
 
-## `copy_into_fd` (src/cli_sessions.c)
+## `copy_into_fd` (src/cli/session/cli_sessions.c)
 
 Copies `source` into the already-open `out_fd`, which the caller owns.
 
-## `validate_session_log` (src/cli_sessions.c)
+## `validate_session_log` (src/cli/session/cli_sessions.c)
 
 Confirms a copied file really is a session log, using exactly the code that would load it for real -- header validation plus a full strict replay. Nothing cheaper would be honest about it.
 
-## `oi_cli_session_import` (src/cli_sessions.c)
+## `oi_cli_session_import` (src/cli/session/cli_sessions.c)
 
 lstat, not stat: S_ISREG on this result is false for a symlink, so a symlinked source is refused rather than followed.
 
 Scratch file beside the eventual destination, so adopting it later is a same-filesystem rename. The leading '.' keeps it out of enumeration for as long as it exists.
 
-## `refresh_metadata` (src/cli_sessions.c)
+## `refresh_metadata` (src/cli/session/cli_sessions.c)
 
 Refreshes the cache's model/cwd while preserving the fields it alone holds -- the display name, and created_at.
 
@@ -190,7 +190,7 @@ refresh_metadata re-reads under the metadata lock, so the display name and creat
 
 created_at and the display name are both recovered inside refresh_metadata, under the metadata lock, so a concurrent rename cannot lose either this change or its own.
 
-## `oi_cli_session_restore_settings` (src/cli_sessions.c)
+## `oi_cli_session_restore_settings` (src/cli/session/cli_sessions.c)
 
 Replayed history outranks the metadata cache for both settings.
 
@@ -198,27 +198,27 @@ This ordering is load-bearing, not a preference. metadata.json is refreshed on a
 
 Copy into out_restore now: appending durable records below refreshes `state` in place (freeing its previous last_model/last_cwd), which resolved_model/resolved_cwd may currently alias.
 
-## `OI_CLI_SESSION_SAFE_ID_MAX_LEN` (src/cli_sessions.h)
+## `OI_CLI_SESSION_SAFE_ID_MAX_LEN` (src/cli/session/cli_sessions.h)
 
 Longest session id the lifecycle commands accept. Deliberately independent of the internal buffer used to *generate* new ids: an id that came back off the filesystem is untrusted input, and only has to be bounded, not necessarily producible by this version of oi.
 
-## `oi_cli_session_location_create` (src/cli_sessions.h)
+## `oi_cli_session_location_create` (src/cli/session/cli_sessions.h)
 
 Creates a fresh private session directory. `root_override`, when non-NULL, replaces the platform state directory. All returned strings are owned by `out_location`.
 
-## `oi_cli_sessions_default_root` (src/cli_sessions.h)
+## `oi_cli_sessions_default_root` (src/cli/session/cli_sessions.h)
 
 Returns the caller-owned platform default sessions directory.
 
-## `oi_cli_sessions_root` (src/cli_sessions.h)
+## `oi_cli_sessions_root` (src/cli/session/cli_sessions.h)
 
 Resolves the sessions root a lifecycle operation should act on: a caller-owned copy of `root_override` when it is non-NULL, else the platform default. OI_ERR_INVAL for an empty override.
 
-## `oi_cli_session_history_path` (src/cli_sessions.h)
+## `oi_cli_session_history_path` (src/cli/session/cli_sessions.h)
 
 Builds the caller-owned path of the authoritative history log inside a private session directory. Keeps that file name a single fact owned by this module rather than a string every caller repeats.
 
-## `oi_cli_session_id_is_safe` (src/cli_sessions.h)
+## `oi_cli_session_id_is_safe` (src/cli/session/cli_sessions.h)
 
 Syntax-only check -- never touches the filesystem: is `id` usable as a single path component directly under the sessions root?
 
@@ -228,7 +228,7 @@ A leading '-' is accepted: session ids are never handed to an argv/getopt-style 
 
 Returns 1 when safe, 0 otherwise (`id == NULL` included).
 
-## `oi_cli_session_resolve` (src/cli_sessions.h)
+## `oi_cli_session_resolve` (src/cli/session/cli_sessions.h)
 
 Resolves a session id to its live directory under `root`, applying oi_cli_session_id_is_safe itself -- callers need not pre-validate.
 
@@ -244,7 +244,7 @@ OI_ERR_IO       lstat(2) failed for any other reason, e.g. EACCES
 
 Residual TOCTOU, accepted knowingly: a same-privilege local attacker could swap the directory between this check and a later open of a file inside it. Closing that would mean threading a dirfd through oi_sesslog_open and the metadata store -- oi_sesslog_open lives in the public header include/oi/sesslog.h, which CLI-only lifecycle policy must not change. Documented rather than half-closed.
 
-## `oi_cli_session_metadata_path_for_log` (src/cli_sessions.h)
+## `oi_cli_session_metadata_path_for_log` (src/cli/session/cli_sessions.h)
 
 Derives a session's metadata path from its ".oilog" history path. `is_private_directory` selects which naming rule applies:
 
@@ -252,21 +252,21 @@ Derives a session's metadata path from its ".oilog" history path. `is_private_di
 
 - false: the flat --session-dir legacy layout, where one directory can hold multiple "<id>.oilog" files -- derives "<id>.metadata.json" instead. OI_ERR_INVAL if `log_path` doesn't end in ".oilog".
 
-## `oi_cli_session_lock_state` (src/cli_sessions.h)
+## `oi_cli_session_lock_state` (src/cli/session/cli_sessions.h)
 
 Whether another process currently holds a session log's flock. Probed read-only (see oi_cli_sessions_enumerate) -- a busy session is a normal selectable-but-not-openable state, never an error.
 
-## `oi_cli_session_list_entry` (src/cli_sessions.h)
+## `oi_cli_session_list_entry` (src/cli/session/cli_sessions.h)
 
 One selectable session, as shown by /session list.
 
 These fields are presentational, deliberately kept separate from struct oi_cli_session_metadata: that struct's validity invariant requires a non-empty model and cwd, which a session whose metadata is missing and whose history cannot be replayed genuinely does not have. Such a session must still be listed (so the user can trash it), so every field here is individually optional -- `model`/`cwd` may be empty (data == NULL) and the timestamps may be 0, meaning "unknown". Only `id` is always present.
 
-## `oi_cli_session_list_entry.display_name` (src/cli_sessions.h)
+## `oi_cli_session_list_entry.display_name` (src/cli/session/cli_sessions.h)
 
 User-chosen label; empty means unset, so display the id instead. Never recoverable from history -- it lives only in the cache -- so a degraded entry always reports it empty.
 
-## `oi_cli_sessions_enumerate` (src/cli_sessions.h)
+## `oi_cli_sessions_enumerate` (src/cli/session/cli_sessions.h)
 
 Enumerates every live session directly under the sessions root (`root_override`, or the platform default when NULL), most recently updated first. `out_list` must be initialized, and is replaced only on success.
 
@@ -278,7 +278,7 @@ A session whose metadata.json is missing or malformed is marked `degraded` and r
 
 A missing root is not an error: it means no sessions exist yet, and yields an empty list.
 
-## `oi_cli_session_rename` (src/cli_sessions.h)
+## `oi_cli_session_rename` (src/cli/session/cli_sessions.h)
 
 Sets a session's display name, leaving its directory and history untouched.
 
@@ -296,7 +296,7 @@ OI_ERR_NOTFOUND no live session with that id
 
 OI_ERR_IO       the metadata write failed, the cache lock could not be acquired, or the session has neither a cache nor a readable history to rebuild one from, so there is nowhere to record a name
 
-## `oi_cli_session_trash` (src/cli_sessions.h)
+## `oi_cli_session_trash` (src/cli/session/cli_sessions.h)
 
 Trash, restore, and permanent delete.
 
@@ -316,11 +316,11 @@ OI_ERR_EXISTS   held by another process, or (restore) the id is live
 
 OI_ERR_IO       the rename or removal failed, whether the session is in use could not be determined, or (delete) the directory holds something oi did not put there; detail says which
 
-## `oi_cli_sessions_enumerate_trash` (src/cli_sessions.h)
+## `oi_cli_sessions_enumerate_trash` (src/cli/session/cli_sessions.h)
 
 Enumerates trashed sessions, so /session restore can offer a choice. Same contract and cost model as oi_cli_sessions_enumerate; an absent trash directory yields an empty list rather than an error.
 
-## `oi_cli_session_import` (src/cli_sessions.h)
+## `oi_cli_session_import` (src/cli/session/cli_sessions.h)
 
 Imports an existing ".oilog" file -- typically a legacy project-local one -- as a brand-new private session, and reports its id.
 
@@ -334,7 +334,7 @@ No transition or settings record is appended here. That already happens for any 
 
 On OI_OK, `*out_new_id` is a caller-owned id string. On failure it is untouched and `*out_error_detail` (when non-NULL) names the cause.
 
-## `oi_cli_session_model_origin` (src/cli_sessions.h)
+## `oi_cli_session_model_origin` (src/cli/session/cli_sessions.h)
 
 Where an effective model name came from.
 
@@ -342,7 +342,7 @@ Only oi_cli_session_restore_settings can attribute the four open-time branches: 
 
 UNKNOWN is the zero value on purpose: a zeroed or partially-filled struct then claims nothing rather than claiming "default".
 
-## `oi_cli_session_restore_settings` (src/cli_sessions.h)
+## `oi_cli_session_restore_settings` (src/cli/session/cli_sessions.h)
 
 Resolves and applies the effective model/cwd for a session at open time, chdir()ing the process, and durably recording any change (a brand-new session's first-ever values, an explicit_model override, or a cwd fallback correction) through `store`/`state` before refreshing `metadata_path`.
 
@@ -356,7 +356,7 @@ A missing/unreachable resolved cwd falls back to `default_cwd` (the caller shoul
 
 Returns a real error only for a structural/storage failure (the authoritative history append itself failing) -- callers should route that through the existing session-failure path. A metadata.json write failure alone is logged to `diagnostics` and treated as non-fatal: the change is already durable in history by that point, and metadata self-heals on the next open.
 
-## `oi_cli_session_apply_setting` (src/cli_sessions.h)
+## `oi_cli_session_apply_setting` (src/cli/session/cli_sessions.h)
 
 Live single-setting change, reused by /model and /cwd. Appends the durable record, refreshes the replay state, then best-effort refreshes metadata.json (a metadata write failure here is not reported to the caller -- the change is already durable in history).
 

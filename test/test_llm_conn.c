@@ -1,4 +1,4 @@
-#include "../src/llm_conn.h"
+#include "lib/llm/llm_conn.h"
 #include "oi/reactor.h"
 #include "test.h"
 

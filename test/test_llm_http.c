@@ -1,4 +1,4 @@
-#include "../src/llm_http.h"
+#include "lib/llm/llm_http.h"
 #include "test.h"
 
 #include <string.h>

@@ -1,7 +1,7 @@
-#include "cli_composer.h"
-#include "cli_input_history.h"
-#include "cli_login.h"
-#include "cli_terminal.h"
+#include "cli/tui/cli_composer.h"
+#include "cli/tui/cli_input_history.h"
+#include "cli/auth/cli_login.h"
+#include "cli/tui/cli_terminal.h"
 #include "oi/reactor.h"
 #include "test.h"
 #include <arpa/inet.h>
