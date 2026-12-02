@@ -165,12 +165,15 @@ ownership and callback lifetime rules of each API are in
 
 `src/cli` builds the `oi` binary on top of `liboi`. It does not export an API.
 
-- `src/cli/app`: `main`, one-shot mode (`cli_loop`), and interactive mode (`cli_repl`);
+- `src/cli/app`: `main`, one-shot mode (`cli_loop`), interactive mode (`cli_repl`),
+  the commands that the REPL runs itself, and the hooks that connect it to sessions;
 - `src/cli/turn`: messages, the model turn (`cli_conversation`), and compaction;
-- `src/cli/tools`: the built-in `read`, `edit`, `write`, and `bash` tools;
+- `src/cli/tools`: the built-in `read`, `edit`, `write`, and `bash` tools, and the
+  limit on tool output that reaches the model;
 - `src/cli/command`: slash commands, their dispatch, and `/status`;
 - `src/cli/history`: the session history records, codec, replay, repair, and store;
-- `src/cli/session`: session listing, switching, and metadata;
+- `src/cli/session`: session listing, rename/trash/delete/import, settings
+  restore, switching, and metadata;
 - `src/cli/auth`: credentials, OAuth, and `/login`;
 - `src/cli/tui`: terminal mode, the input editor, the composer, and the prompt drawing;
 - `src/cli/render`: streamed output, Markdown styling, and sanitizing;

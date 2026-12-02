@@ -4,7 +4,7 @@ Date: 2026-11-20
 
 These records were code comments. The project does not allow code comments, so the records are here. Each heading names the symbol and the file that the record applies to. The record text is the original comment text.
 
-Source files: `src/cli/turn/cli_conversation.c`, `src/cli/turn/cli_conversation.h`, `test/integration/test_cli_conversation.c`.
+Source files: `src/cli/turn/cli_conversation.c`, `src/cli/turn/cli_conversation.h`, `src/cli/tools/cli_tool_output.c`, `test/integration/test_cli_conversation.c`, `test/test_cli_tool_output.c`.
 
 ## `oi_cli_conversation.assistant_committed` (src/cli/turn/cli_conversation.c)
 

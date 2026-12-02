@@ -4,7 +4,7 @@ Date: 2026-11-20
 
 These records were code comments. The project does not allow code comments, so the records are here. Each heading names the symbol and the file that the record applies to. The record text is the original comment text.
 
-Source files: `src/cli/app/cli_repl.c`, `src/cli/app/cli_repl.h`.
+Source files: `src/cli/app/cli_repl.c`, `src/cli/app/cli_repl.h`, `src/cli/app/cli_repl_commands.c`, `src/cli/app/cli_repl_commands.h`.
 
 ## `repl_setting_context.model_origin` (src/cli/app/cli_repl.c)
 
@@ -148,27 +148,27 @@ Set with the value, not after the whole change lands: the name is already the ac
 
 Nothing was durably written yet: roll the live chdir back rather than leaving live and durable state disagreeing. A failed rollback has no further fallback -- `status` (the persist failure) is still the right thing to report.
 
-## `repl_session_switch_outcome.terminate` (src/cli/app/cli_repl.c)
+## `oi_cli_repl_switch_outcome.terminate` (src/cli/app/cli_repl_commands.h)
 
 a terminating signal arrived during a selector
 
-## `repl_session_switch_outcome.switched` (src/cli/app/cli_repl.c)
+## `oi_cli_repl_switch_outcome.switched` (src/cli/app/cli_repl_commands.h)
 
 Set only once the switch has committed: the caller's run-local reporting state describes the session that was just replaced, so it has to be told, and only the committed path knows the difference.
 
-## `repl_confirm` (src/cli/app/cli_repl.c)
+## `repl_confirm` (src/cli/app/cli_repl_commands.c)
 
 Runs a two-option confirmation selector and reports the choice.
 
 A cancel counts as choosing the safe first option, per oi_cli_composer_select's contract. Erases the selector frame afterwards so the ordinary idle prompt is what remains on screen.
 
-## `repl_print_replay` (src/cli/app/cli_repl.c)
+## `repl_print_replay` (src/cli/app/cli_repl_commands.c)
 
 Dumps a restored conversation so the user can see what they switched into.
 
 A deliberately plain role-tagged dump rather than the streaming Markdown renderer: that renderer is built around incremental state for a turn that is actively arriving, and driving it over a static list would mean fabricating turn boundaries it does not have. Legibility here is worth more than styling.
 
-## `repl_handle_session_switch` (src/cli/app/cli_repl.c)
+## `oi_cli_repl_session_switch` (src/cli/app/cli_repl_commands.c)
 
 Swaps the live conversation over to another session.
 
@@ -182,7 +182,7 @@ There may be no conversation yet -- an automatic session is created lazily on th
 
 Offer the restored conversation, since a bare prompt gives no hint of what was just loaded.
 
-## `repl_handle_session_switch.message_status` (src/cli/app/cli_repl.c)
+## `oi_cli_repl_session_switch.message_status` (src/cli/app/cli_repl_commands.c)
 
 Nothing durable changed and the old arena is untouched, so rebuild the conversation exactly as it was. A conversation holds no state across destroy/create beyond the arena and the message list, both of which are still here.
 
@@ -194,7 +194,7 @@ Committed. Adopt the new session's arena, model, context, and input history, the
 
 Input history is per-session: rebuild it from the user messages of the session just opened.
 
-## `repl_handle_session_import` (src/cli/app/cli_repl.c)
+## `oi_cli_repl_session_import` (src/cli/app/cli_repl_commands.c)
 
 The remainder is a path taken verbatim: it may contain spaces, so it is never tokenized further.
 

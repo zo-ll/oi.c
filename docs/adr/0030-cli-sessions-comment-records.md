@@ -4,7 +4,7 @@ Date: 2026-11-20
 
 These records were code comments. The project does not allow code comments, so the records are here. Each heading names the symbol and the file that the record applies to. The record text is the original comment text.
 
-Source files: `src/cli/session/cli_sessions.c`, `src/cli/session/cli_sessions.h`, `test/test_cli_sessions.c`.
+Source files: `src/cli/session/cli_sessions.c`, `src/cli/session/cli_session_admin.c`, `src/cli/session/cli_session_settings.c`, `src/cli/session/cli_sessions.h`, `src/cli/session/cli_sessions_internal.h`, `test/test_cli_sessions.c`.
 
 ## `session_history_name` (src/cli/session/cli_sessions.c)
 
@@ -20,21 +20,17 @@ Bounded by the id_len ceiling oi_cli_session_id_is_safe just enforced, so this c
 
 S_ISDIR on the lstat result: a symlink -- even one pointing at a perfectly good directory -- is S_ISLNK here and so refused.
 
-## `set_error_detail` (src/cli/session/cli_sessions.c)
+## `set_error_detail` (src/cli/session/cli_session_admin.c)
 
 Records why a lifecycle operation failed, for the command layer to show verbatim. Best effort: a failed strdup just leaves the caller with no detail, which is strictly better than turning a useful error into an out-of-memory one.
 
 The only remaining rejection is a control byte in the name.
 
-## `resolve_root` (src/cli/session/cli_sessions.c)
-
-Shorthand for the many internal callers that already validated their arguments and only need the root.
-
-## `resolve_trash_root` (src/cli/session/cli_sessions.c)
+## `oi_cli_sessions_trash_root` (src/cli/session/cli_sessions.c)
 
 The trash lives inside the sessions root, so trash and restore are same-filesystem renames by construction. Its name starts with '.', so oi_cli_session_id_is_safe already excludes it from enumeration and it can never collide with a real session id.
 
-## `metadata_lock_acquire` (src/cli/session/cli_sessions.c)
+## `oi_cli_session_lock_metadata` (src/cli/session/cli_sessions.c)
 
 Serializes read-modify-write of one session's metadata.json.
 
@@ -52,7 +48,7 @@ O_NOFOLLOW rejects a symlink at the final component with ELOOP, and still create
 
 Belt and braces: O_NOFOLLOW covers symlinks, this covers a fifo, device, or directory planted under the same name.
 
-## `probe_lock` (src/cli/session/cli_sessions.c)
+## `oi_cli_session_probe_lock` (src/cli/session/cli_sessions.c)
 
 Read-only check for whether another process holds `history_path`'s lock, taking flock(2) directly rather than going through oi_sesslog_open. That matters: oi_sesslog_open creates the file when absent and truncates a trailing record left incomplete by a crash, and neither belongs in a probe that merely answers "is this session busy?" -- so a healthy session is never written to just by being listed.
 
@@ -60,7 +56,7 @@ flock(2) needs no write access, so an O_RDONLY descriptor is enough, and the loc
 
 Only "would have blocked" actually means another process holds it. Anything else -- EINTR included, which says nothing about the lock -- is honestly unknown rather than assumed busy.
 
-## `probe_lock.errno` (src/cli/session/cli_sessions.c)
+## `oi_cli_session_probe_lock.errno` (src/cli/session/cli_sessions.c)
 
 No log at all: nothing holds a lock on it either. Any other failure (permissions) leaves the answer genuinely unknown.
 
@@ -70,7 +66,7 @@ Recovers a damaged session's model/cwd by replaying its own history -- the autho
 
 Best effort by contract: on any failure (the log is locked by another process, absent, or undecodable) the outputs are simply left as the caller initialized them. A session nothing can be recovered for still has to be listable.
 
-Unlike probe_lock, this does open the log through oi_sesslog_open, which takes the exclusive lock and performs that function's documented crash recovery -- truncating a trailing record left incomplete by a crash. That is unavoidable here, since replay needs an open log, and it is the same recovery a real open of this session would do. It is confined to sessions whose cache is already missing or malformed; a healthy session never reaches this path.
+Unlike oi_cli_session_probe_lock, this does open the log through oi_sesslog_open, which takes the exclusive lock and performs that function's documented crash recovery -- truncating a trailing record left incomplete by a crash. That is unavoidable here, since replay needs an open log, and it is the same recovery a real open of this session would do. It is confined to sessions whose cache is already missing or malformed; a healthy session never reaches this path.
 
 Timestamps first: the log's own mtime is a usable stand-in for "last active" and survives even an undecodable log.
 
@@ -96,7 +92,7 @@ Rejects ".", "..", ".trash", and every other non-session entry in one test -- se
 
 Also refuses a symlink standing in for a session directory.
 
-## `load_or_rebuild_metadata` (src/cli/session/cli_sessions.c)
+## `oi_cli_session_load_metadata` (src/cli/session/cli_sessions.c)
 
 Produces a complete, writable metadata struct for an existing session: the cache when it is valid and belongs to this session, otherwise one rebuilt from the session's own history.
 
@@ -104,7 +100,7 @@ OI_ERR_PARSE when neither source yields a model and cwd -- the cache's validity 
 
 `out_metadata` must be initialized and empty on entry; it is replaced only on success.
 
-## `oi_cli_session_rename` (src/cli/session/cli_sessions.c)
+## `oi_cli_session_rename` (src/cli/session/cli_session_admin.c)
 
 No "clear the name" spelling in this grammar: an empty argument is a usage mistake, not a request to unset.
 
@@ -114,21 +110,21 @@ Unlike a settings refresh, a rename cannot simply skip when the lock is unavaila
 
 Passing `metadata`'s own fields back in is safe: the setter copies every argument into a replacement struct and only frees the destination once all of those copies have succeeded.
 
-## `refuse_if_busy` (src/cli/session/cli_sessions.c)
+## `refuse_if_busy` (src/cli/session/cli_session_admin.c)
 
 Refuses to touch a session another process has open. Shared by trash, restore, and delete: moving or removing a directory out from under a live process is exactly the kind of surprise durable history exists to prevent.
 
-## `move_session_directory` (src/cli/session/cli_sessions.c)
+## `move_session_directory` (src/cli/session/cli_session_admin.c)
 
 Moves a session directory between the live root and the trash. Both callers hand in an already-resolved source and a destination parent.
 
 Atomic within a filesystem: either the whole directory moved or nothing did, so there is no half-trashed state to recover from.
 
-## `oi_cli_session_trash` (src/cli/session/cli_sessions.c)
+## `oi_cli_session_trash` (src/cli/session/cli_session_admin.c)
 
 Ids are unique, so an exact match is unambiguous.
 
-## `remove_session_directory` (src/cli/session/cli_sessions.c)
+## `remove_session_directory` (src/cli/session/cli_session_admin.c)
 
 Empties and removes one trashed session directory.
 
@@ -142,11 +138,11 @@ Pass two: everything is a plain regular file, so remove it all.
 
 A racing creation between the passes could still surface here. unlink refuses a directory with EISDIR, so this stays fail-safe rather than removing something unexpected.
 
-## `oi_cli_session_delete` (src/cli/session/cli_sessions.c)
+## `oi_cli_session_delete` (src/cli/session/cli_session_admin.c)
 
 Scoped to the trash, which is what makes refusing the current session and refusing a session open elsewhere structural: neither is in the trash, so neither can be found here at all.
 
-## `path_is_inside_root` (src/cli/session/cli_sessions.c)
+## `path_is_inside_root` (src/cli/session/cli_session_admin.c)
 
 True when `file_path` lives somewhere under `root`.
 
@@ -156,27 +152,27 @@ Answers "no" on any stat failure: this decides whether to show a more helpful er
 
 A directory that is its own parent is the filesystem root.
 
-## `create_scratch_file` (src/cli/session/cli_sessions.c)
+## `create_scratch_file` (src/cli/session/cli_session_admin.c)
 
 Creates the import scratch file, O_EXCL, under `root`.
 
 O_EXCL never writes over an existing file, so a stale scratch left by a killed earlier run would otherwise block every future import from a process that happened to reuse its pid. Stepping through a bounded sequence of names sidesteps that without ever overwriting anything.
 
-## `copy_into_fd` (src/cli/session/cli_sessions.c)
+## `copy_into_fd` (src/cli/session/cli_session_admin.c)
 
 Copies `source` into the already-open `out_fd`, which the caller owns.
 
-## `validate_session_log` (src/cli/session/cli_sessions.c)
+## `validate_session_log` (src/cli/session/cli_session_admin.c)
 
 Confirms a copied file really is a session log, using exactly the code that would load it for real -- header validation plus a full strict replay. Nothing cheaper would be honest about it.
 
-## `oi_cli_session_import` (src/cli/session/cli_sessions.c)
+## `oi_cli_session_import` (src/cli/session/cli_session_admin.c)
 
 lstat, not stat: S_ISREG on this result is false for a symlink, so a symlinked source is refused rather than followed.
 
 Scratch file beside the eventual destination, so adopting it later is a same-filesystem rename. The leading '.' keeps it out of enumeration for as long as it exists.
 
-## `refresh_metadata` (src/cli/session/cli_sessions.c)
+## `refresh_metadata` (src/cli/session/cli_session_settings.c)
 
 Refreshes the cache's model/cwd while preserving the fields it alone holds -- the display name, and created_at.
 
@@ -190,7 +186,7 @@ refresh_metadata re-reads under the metadata lock, so the display name and creat
 
 created_at and the display name are both recovered inside refresh_metadata, under the metadata lock, so a concurrent rename cannot lose either this change or its own.
 
-## `oi_cli_session_restore_settings` (src/cli/session/cli_sessions.c)
+## `oi_cli_session_restore_settings` (src/cli/session/cli_session_settings.c)
 
 Replayed history outranks the metadata cache for both settings.
 

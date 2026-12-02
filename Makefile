@@ -44,16 +44,19 @@ TEST_SRCS = $(wildcard test/test_*.c)
 TEST_BINS = $(TEST_SRCS:test/%.c=$(BUILD)/%)
 CLI_BIN = $(BUILD)/oi
 CLI_APP_SRCS = src/cli/app/cli.c src/cli/app/cli_loop.c \
-	src/cli/app/cli_repl.c
+	src/cli/app/cli_repl.c src/cli/app/cli_repl_commands.c \
+	src/cli/app/cli_session_hooks.c
 CLI_TURN_SRCS = src/cli/turn/cli_message.c src/cli/turn/cli_conversation.c \
 	src/cli/turn/cli_compact.c
-CLI_TOOLS_SRCS = src/cli/tools/cli_tools.c src/cli/tools/cli_tool_run.c
+CLI_TOOLS_SRCS = src/cli/tools/cli_tools.c src/cli/tools/cli_tool_run.c \
+	src/cli/tools/cli_tool_output.c
 CLI_COMMAND_SRCS = src/cli/command/cli_commands.c \
 	src/cli/command/cli_command_dispatch.c src/cli/command/cli_status.c
 CLI_HISTORY_SRCS = src/cli/history/cli_history.c \
 	src/cli/history/cli_history_codec.c src/cli/history/cli_history_replay.c \
 	src/cli/history/cli_history_repair.c src/cli/history/cli_history_store.c
 CLI_SESSION_SRCS = src/cli/session/cli_sessions.c \
+	src/cli/session/cli_session_admin.c src/cli/session/cli_session_settings.c \
 	src/cli/session/cli_session_switch.c src/cli/session/cli_session_metadata.c \
 	src/cli/session/cli_session_metadata_codec.c \
 	src/cli/session/cli_session_metadata_store.c
@@ -171,7 +174,7 @@ PURE_TESTS = \
 	test_cli_render_sanitize test_cli_render_stream test_cli_render_style \
 	test_cli_selector test_cli_session_metadata \
 	test_cli_session_metadata_codec test_cli_session_metadata_store \
-	test_cli_credentials test_cli_oauth test_cli_status test_cli_tool_panel test_cli_tool_run test_cli_tools test_cli_utf8 \
+	test_cli_credentials test_cli_oauth test_cli_status test_cli_tool_output test_cli_tool_panel test_cli_tool_run test_cli_tools test_cli_utf8 \
 	test_cli_utf8_stream \
 	test_config test_json test_llm_http test_llm_responses test_llm_sse \
 	test_reactor test_session test_sesslog test_tool_registry

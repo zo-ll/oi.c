@@ -4,7 +4,7 @@ Date: 2026-11-20
 
 These records were code comments. The project does not allow code comments, so the records are here. Each heading names the symbol and the file that the record applies to. The record text is the original comment text.
 
-Source files: `src/cli/app/cli.c`, `test/test_cli.c`.
+Source files: `src/cli/app/cli.c`, `src/cli/app/cli_session_hooks.c`, `src/cli/app/cli_session_hooks.h`, `test/test_cli.c`.
 
 ## `print_usage` (src/cli/app/cli.c)
 
@@ -16,43 +16,43 @@ A URL, not the repository-relative docs/CLI.md: `make install` installs the bina
 
 ensure non-NULL even if EOF immediately
 
-## `persistence_context.model` (src/cli/app/cli.c)
+## `oi_cli_persistence.model` (src/cli/app/cli_session_hooks.h)
 
 owned; may be updated live by /model
 
-## `persistence_context.session_path` (src/cli/app/cli.c)
+## `oi_cli_persistence.session_path` (src/cli/app/cli_session_hooks.h)
 
 borrowed directory or explicit log path
 
-## `persistence_context.metadata_path` (src/cli/app/cli.c)
+## `oi_cli_persistence.metadata_path` (src/cli/app/cli_session_hooks.h)
 
 borrowed, stable for the process lifetime
 
-## `persistence_context.session_id` (src/cli/app/cli.c)
+## `oi_cli_persistence.session_id` (src/cli/app/cli_session_hooks.h)
 
 borrowed
 
-## `session_admin_context` (src/cli/app/cli.c)
+## `oi_cli_session_admin` (src/cli/app/cli_session_hooks.h)
 
-Everything the /session lifecycle commands need in order to act on main()'s own locals. Those locals are private to this translation unit, so the policy lives in cli_sessions/cli_session_switch and only the adoption of a new session happens here.
+Everything the /session lifecycle commands need in order to act on main()'s own locals. The struct only points at those locals, so the policy lives in cli_sessions/cli_session_switch and only the adoption of a new session happens here.
 
-## `session_admin_context.switched_metadata_path` (src/cli/app/cli.c)
+## `oi_cli_session_admin.switched_metadata_path` (src/cli/app/cli_session_hooks.h)
 
 Owned slot holding the metadata path of the most recently switched-to session. persistence->metadata_path points into it after a switch, so it must outlive every use and is freed once at cleanup.
 
-## `session_admin_context.switched_session_path` (src/cli/app/cli.c)
+## `oi_cli_session_admin.switched_session_path` (src/cli/app/cli_session_hooks.h)
 
 Same ownership arrangement for the user-facing session directory.
 
-## `admin_current_session` (src/cli/app/cli.c)
+## `oi_cli_admin_current_session` (src/cli/app/cli_session_hooks.c)
 
 Resolved live on every call rather than cached from startup: the cache can be removed or corrupted by something outside oi at any point in a long-running session, and a single bounded read is cheap.
 
-## `oi_cli_session_trash` (src/cli/app/cli.c)
+## `oi_cli_session_trash` (src/cli/app/cli_session_hooks.c)
 
 Passing the active id is what makes "cannot trash the session you are in" enforceable down in the policy layer.
 
-## `admin_switch_session` (src/cli/app/cli.c)
+## `oi_cli_admin_switch_session` (src/cli/app/cli_session_hooks.c)
 
 Adopts a different session as the active one.
 
@@ -60,7 +60,7 @@ oi_cli_session_switch does all the risky work and touches nothing that is curren
 
 Move, rather than copy: the result's copies are re-inited so freeing it afterwards cannot double-free what was handed over.
 
-## `oi_session_destroy` (src/cli/app/cli.c)
+## `oi_session_destroy` (src/cli/app/cli_session_hooks.c)
 
 Commit point. NULL-safe: switching before the first message means there is no session or history to release yet.
 
@@ -68,19 +68,19 @@ Commit point. NULL-safe: switching before the first message means there is no se
 
 Every automatic session is brand new: bare interactive startup always begins a fresh timestamped directory (docs/REPL_PLAN.md), so this always durably records its first-ever effective model/cwd.
 
-## `persist_model_setting` (src/cli/app/cli.c)
+## `oi_cli_persist_model_setting` (src/cli/app/cli_session_hooks.c)
 
 Durable persistence for a live /model or /cwd change -- cli_repl.c's controller only requests the change; cli.c owns what persisting it actually means (a durable history record plus a metadata.json refresh). NULL `store` means no durable session exists yet (nothing to persist to yet; the REPL's own live update already applied).
 
 ## `persist_queued_input` (src/cli/app/cli.c)
 
-Durable persistence for the one-slot queued-input mechanism. Unlike persist_model_setting/persist_cwd_setting, these append a plain history record directly (oi_cli_history_store_append), the same way persist_conversation_event does -- there is no metadata.json refresh involved. context->state->next_record_id/next_turn_id are exactly right for a QUEUED_INPUT record (cli_history_replay.c requires its turn_id to be the *next* turn, the one that hasn't started yet, not the currently active one tracked by context->turn_id); a successful append then has oi_cli_history_store_append itself replay context->state fresh, which is what populates pending_input_turn_id below for the matching QUEUE_RESOLVED record -- cli_repl.c never needs to track or pass a turn_id itself, only the opaque record id persist_queued_input hands back.
+Durable persistence for the one-slot queued-input mechanism. Unlike oi_cli_persist_model_setting/persist_cwd_setting, these append a plain history record directly (oi_cli_history_store_append), the same way persist_conversation_event does -- there is no metadata.json refresh involved. context->state->next_record_id/next_turn_id are exactly right for a QUEUED_INPUT record (cli_history_replay.c requires its turn_id to be the *next* turn, the one that hasn't started yet, not the currently active one tracked by context->turn_id); a successful append then has oi_cli_history_store_append itself replay context->state fresh, which is what populates pending_input_turn_id below for the matching QUEUE_RESOLVED record -- cli_repl.c never needs to track or pass a turn_id itself, only the opaque record id persist_queued_input hands back.
 
 ## `persist_checkpoint` (src/cli/app/cli.c)
 
 `prefix_message_count` is a count into cli_repl.c's own live message list, never a record id -- the source range recorded here is read directly off replay_state->context[0..prefix_message_count-1]'s own record_id fields (real, stored ids), never computed arithmetically from the count itself, since a live index and a durable record id diverge once any earlier checkpoint has already collapsed part of the history.
 
-## `seed_pending_draft_from_replay` (src/cli/app/cli.c)
+## `oi_cli_seed_pending_draft_from_replay` (src/cli/app/cli_session_hooks.c)
 
 Closes out a crash-recovery window found by replay (a QUEUED_INPUT record with no matching QUEUE_RESOLVED, replay_state->has_pending_input): persists QUEUE_RESOLVED(DISCARDED) for it immediately, before anything else can run, so a second crash right after this restart can't re-litigate it, then hands its exact text back as a plain editable draft -- never an auto-resubmit, since nothing should silently run on the user's behalf after a crash. A no-op (out_draft untouched) when there's nothing pending. Only ever reachable for an explicit --session restore of a pre-existing log: an automatic session's directory is always brand new (see prepare_automatic_session's own comment), so it can never have a queued item left over from before this process even started.
 
@@ -92,7 +92,7 @@ Reports the durable checkpoint /status names. Read live off the replay state rat
 
 `applied_this_run` and `context_compacted` are deliberately left alone -- they are the REPL's to fill in, since only it knows what it spliced into a live conversation that may have no durable storage behind it at all.
 
-## `persistence_has_failed` (src/cli/app/cli.c)
+## `oi_cli_persistence_has_failed` (src/cli/app/cli_session_hooks.c)
 
 Wired unconditionally into oi_cli_repl_config, even for an ephemeral session with no durable persistence at all: persist_conversation_event (the only writer of persistence->last_error) is then never registered as on_event, so last_error naturally, permanently stays OI_OK.
 
